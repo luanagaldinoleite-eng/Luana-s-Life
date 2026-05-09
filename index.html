@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plano de Vida — Luana</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --border: #E5E0D8;
+    --text1: #1A1714;
+    --text2: #6B6560;
+    --text3: #A09A94;
+    --prof: #1B5E9E;
+    --prof-bg: #EBF2FB;
+    --saude: #1A7A5A;
+    --saude-bg: #E5F5EE;
+    --fin: #A05C00;
+    --fin-bg: #FAF0E0;
+    --pes: #8B2558;
+    --pes-bg: #FAE8F2;
+    --esp: #4A3DAA;
+    --esp-bg: #EEEDFB;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text1);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* LAYOUT */
+  .shell { display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 32px 0;
+    position: fixed;
+    top: 0; left: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+  }
+  .sidebar-logo {
+    padding: 0 24px 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .sidebar-logo .name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--text1);
+    line-height: 1.2;
+  }
+  .sidebar-logo .sub {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 3px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .nav-section {
+    padding: 0 16px;
+    margin-bottom: 8px;
+  }
+  .nav-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0 8px;
+    margin-bottom: 4px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all .15s;
+    color: var(--text2);
+    font-size: 13.5px;
+    font-weight: 400;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+  .nav-item:hover { background: var(--bg); color: var(--text1); }
+  .nav-item.active { background: var(--text1); color: white; font-weight: 500; }
+  .nav-item .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .nav-item span { flex: 1; }
+
+  /* MAIN */
+  .main {
+    margin-left: 220px;
+    flex: 1;
+    padding: 40px 48px;
+    max-width: calc(100vw - 220px);
+  }
+
+  /* SECTION */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* PAGE HEADER */
+  .page-header { margin-bottom: 32px; }
+  .page-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    font-weight: 400;
+    color: var(--text1);
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .page-header p { font-size: 13px; color: var(--text3); }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 14px;
+  }
+
+  /* PILLAR CARDS */
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .pillar-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+  }
+  .pillar-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.07); }
+  .pillar-card .icon { font-size: 22px; margin-bottom: 10px; display: block; }
+  .pillar-card .p-name { font-weight: 500; font-size: 13px; color: var(--text1); margin-bottom: 3px; }
+  .pillar-card .p-sub { font-size: 11px; color: var(--text3); line-height: 1.4; }
+  .pillar-card .p-score {
+    position: absolute; top: 14px; right: 14px;
+    font-size: 12px; font-weight: 500;
+    background: var(--surface2);
+    border-radius: 20px;
+    padding: 2px 8px;
+  }
+  .pillar-card .bar-wrap {
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 2px;
+    margin-top: 12px;
+    overflow: hidden;
+  }
+  .pillar-card .bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width .5s ease;
+  }
+
+  /* SCORE ROW */
+  .score-row { display: flex; gap: 5px; flex-wrap: wrap; }
+  .score-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: none;
+    font-size: 11px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text3);
+    cursor: pointer;
+    transition: all .15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .score-btn:hover { border-color: var(--text2); color: var(--text2); }
+  .score-btn.active { color: white; border-color: transparent; }
+
+  /* STAT CARDS */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .stat-num { font-family: 'DM Serif Display', serif; font-size: 30px; line-height: 1; margin-bottom: 4px; }
+  .stat-lbl { font-size: 11px; color: var(--text3); }
+
+  /* METAS */
+  .meta-block { margin-bottom: 24px; }
+  .meta-pillar-title {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 500;
+    letter-spacing: 0.05em; text-transform: uppercase;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .meta-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    margin-bottom: 6px;
+    transition: all .15s;
+  }
+  .meta-item:hover { border-color: #ccc; }
+  .meta-cb {
+    width: 17px; height: 17px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border);
+    flex-shrink: 0;
+    margin-top: 1px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .15s;
+    background: none;
+  }
+  .meta-cb.done { border-color: transparent; }
+  .meta-cb svg { display: none; }
+  .meta-cb.done svg { display: block; }
+  .meta-text { font-size: 13px; flex: 1; }
+  .meta-text.done { text-decoration: line-through; color: var(--text3); }
+  .tag {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .tag-c { background: #E5F5EE; color: #1A7A5A; }
+  .tag-m { background: #EBF2FB; color: #1B5E9E; }
+  .tag-l { background: #FAF0E0; color: #A05C00; }
+
+  /* HABITOS */
+  .hab-table { width: 100%; border-collapse: collapse; }
+  .hab-table th {
+    font-size: 11px; font-weight: 500; color: var(--text3);
+    text-align: center; padding: 8px 6px;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.04em;
+  }
+  .hab-table th:first-child { text-align: left; width: 40%; }
+  .hab-table td {
+    padding: 9px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    font-size: 13px;
+  }
+  .hab-table td:first-child { text-align: left; font-size: 13px; color: var(--text1); }
+  .hab-table tr:last-child td { border-bottom: none; }
+  .day-btn {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: none;
+    cursor: pointer;
+    font-size: 11px;
+    color: var(--text3);
+    transition: all .15s;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .day-btn:hover { border-color: var(--text2); }
+  .day-btn.done { color: white; border-color: transparent; }
+  .hab-section-row td {
+    padding: 16px 0 6px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text3);
+    text-align: left;
+    border-bottom: none;
+  }
+
+  /* REVISÃO */
+  .rev-item { margin-bottom: 14px; }
+  .rev-item label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 5px;
+  }
+  .rev-item textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text1);
+    background: var(--surface);
+    resize: vertical;
+    min-height: 70px;
+    outline: none;
+    transition: border-color .15s;
+    line-height: 1.6;
+  }
+  .rev-item textarea:focus { border-color: var(--text2); }
+  .save-btn {
+    padding: 9px 20px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--text1);
+    background: var(--text1);
+    color: white;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all .15s;
+    font-weight: 500;
+  }
+  .save-btn:hover { opacity: .85; }
+  .save-btn.saved { background: var(--saude); border-color: var(--saude); }
+
+  /* BAR */
+  .prog-bar { margin-bottom: 12px; }
+  .prog-bar-top { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .prog-bar-label { font-size: 12px; color: var(--text1); }
+  .prog-bar-val { font-size: 12px; color: var(--text3); }
+  .prog-bar-track { height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .prog-bar-fill { height: 100%; border-radius: 3px; transition: width .5s ease; }
+
+  /* WEEK LABEL */
+  .week-pill {
+    display: inline-block;
+    background: var(--surface2);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11px;
+    color: var(--text2);
+    margin-bottom: 24px;
+  }
+
+  /* MOBILE MENU */
+  .mobile-toggle {
+    display: none;
+    position: fixed;
+    top: 14px; right: 16px;
+    z-index: 200;
+    background: var(--text1);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.3);
+    z-index: 90;
+  }
+
+  @media (max-width: 700px) {
+    .sidebar { transform: translateX(-100%); transition: transform .25s; }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-overlay.open { display: block; }
+    .main { margin-left: 0; padding: 24px 16px; max-width: 100vw; }
+    .mobile-toggle { display: block; }
+    .page-header { margin-top: 40px; }
+    .pillar-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<button class="mobile-toggle" onclick="toggleSidebar()">☰ Menu</button>
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="name">🌱 Plano de Vida</div>
+      <div class="sub">Luana</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Acompanhamento</div>
+      <button class="nav-item active" onclick="go('overview',this)">
+        <div class="dot" style="background:#1A1714"></div>
+        <span>Visão geral</span>
+      </button>
+      <button class="nav-item" onclick="go('metas',this)">
+        <div class="dot" style="background:#1B5E9E"></div>
+        <span>Metas</span>
+      </button>
+      <button class="nav-item" onclick="go('habitos',this)">
+        <div class="dot" style="background:#1A7A5A"></div>
+        <span>Hábitos</span>
+      </button>
+      <button class="nav-item" onclick="go('revisao',this)">
+        <div class="dot" style="background:#4A3DAA"></div>
+        <span>Revisão semanal</span>
+      </button>
+    </div>
+    <div class="nav-section" style="margin-top: 16px;">
+      <div class="nav-label">Pilares</div>
+      <button class="nav-item" onclick="go('metas',this); filterPilar('profissional')">
+        <div class="dot" style="background:#1B5E9E"></div>
+        <span>Profissional</span>
+      </button>
+      <button class="nav-item" onclick="go('metas',this); filterPilar('saude')">
+        <div class="dot" style="background:#1A7A5A"></div>
+        <span>Saúde</span>
+      </button>
+      <button class="nav-item" onclick="go('metas',this); filterPilar('financeiro')">
+        <div class="dot" style="background:#A05C00"></div>
+        <span>Financeiro</span>
+      </button>
+      <button class="nav-item" onclick="go('metas',this); filterPilar('pessoal')">
+        <div class="dot" style="background:#8B2558"></div>
+        <span>Pessoal</span>
+      </button>
+      <button class="nav-item" onclick="go('metas',this); filterPilar('espiritual')">
+        <div class="dot" style="background:#4A3DAA"></div>
+        <span>Espiritual</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- VISÃO GERAL -->
+    <div class="section active" id="sec-overview">
+      <div class="page-header">
+        <h1>Visão geral</h1>
+        <p id="weekLabel"></p>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-num" id="s-habitos" style="color:#1A7A5A">—</div>
+          <div class="stat-lbl">hábitos feitos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="s-metas" style="color:#1B5E9E">—</div>
+          <div class="stat-lbl">metas marcadas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="s-nota" style="color:#4A3DAA">—</div>
+          <div class="stat-lbl">nota média</div>
+        </div>
+      </div>
+
+      <div class="pillar-grid" id="pillarGrid"></div>
+
+      <div class="card">
+        <div class="card-title">Progresso por pilar</div>
+        <div id="overviewBars"></div>
+      </div>
+    </div>
+
+    <!-- METAS -->
+    <div class="section" id="sec-metas">
+      <div class="page-header">
+        <h1>Metas</h1>
+        <p>Acompanhe seus objetivos por prazo e pilar.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;" id="filterBtns">
+        <button onclick="filterPilar('todos')" class="tag tag-c" style="padding:5px 12px;cursor:pointer;border:none;">Todos</button>
+        <button onclick="filterPilar('profissional')" class="tag tag-m" style="padding:5px 12px;cursor:pointer;border:none;">💼 Profissional</button>
+        <button onclick="filterPilar('saude')" class="tag tag-c" style="padding:5px 12px;cursor:pointer;border:none;">💚 Saúde</button>
+        <button onclick="filterPilar('financeiro')" class="tag tag-l" style="padding:5px 12px;cursor:pointer;border:none;">💰 Financeiro</button>
+        <button onclick="filterPilar('pessoal')" style="padding:5px 12px;cursor:pointer;border:none;background:#FAE8F2;color:#8B2558;border-radius:20px;font-size:10px;font-weight:500;">🌸 Pessoal</button>
+        <button onclick="filterPilar('espiritual')" style="padding:5px 12px;cursor:pointer;border:none;background:#EEEDFB;color:#4A3DAA;border-radius:20px;font-size:10px;font-weight:500;">🌿 Espiritual</button>
+      </div>
+      <div id="metasContent"></div>
+    </div>
+
+    <!-- HABITOS -->
+    <div class="section" id="sec-habitos">
+      <div class="page-header">
+        <h1>Hábitos</h1>
+        <p>Marque cada dia que completar o hábito.</p>
+      </div>
+      <div class="card">
+        <table class="hab-table" id="habitosTable"></table>
+      </div>
+    </div>
+
+    <!-- REVISÃO -->
+    <div class="section" id="sec-revisao">
+      <div class="page-header">
+        <h1>Revisão semanal</h1>
+        <p>Reserve 10 minutos todo domingo para responder.</p>
+      </div>
+      <div class="card">
+        <div id="revisaoContent"></div>
+        <button class="save-btn" id="saveBtn" onclick="saveRevisao()">Salvar reflexões</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const PILLARS = [
+  { id:'profissional', icon:'💼', name:'Profissional', sub:'Propósito & crescimento', color:'#1B5E9E', bg:'#EBF2FB' },
+  { id:'saude',        icon:'💚', name:'Saúde',        sub:'Força & energia',         color:'#1A7A5A', bg:'#E5F5EE' },
+  { id:'financeiro',   icon:'💰', name:'Financeiro',   sub:'Liberdade financeira',    color:'#A05C00', bg:'#FAF0E0' },
+  { id:'pessoal',      icon:'🌸', name:'Pessoal',      sub:'Presença & qualidade',    color:'#8B2558', bg:'#FAE8F2' },
+  { id:'espiritual',   icon:'🌿', name:'Espiritual',   sub:'Paz & propósito',         color:'#4A3DAA', bg:'#EEEDFB' },
+];
+
+const METAS = {
+  profissional: [
+    {t:'Estudar finanças 2x por semana',p:'c'},
+    {t:'Estudar IA aplicada a negócios 2x por semana',p:'c'},
+    {t:'Conversar com pessoas de áreas que admiro',p:'c'},
+    {t:'Atualizar LinkedIn / CV',p:'c'},
+    {t:'Fazer processos seletivos alinhados',p:'m'},
+    {t:'Construir networking forte',p:'m'},
+    {t:'Me aproximar do ecossistema startups/VC/tech',p:'m'},
+    {t:'Desenvolver capacidade de empreender',p:'l'},
+  ],
+  saude: [
+    {t:'Treinar 3x por semana',p:'c'},
+    {t:'Fazer check-up médico',p:'c'},
+    {t:'Planejar alimentação básica',p:'c'},
+    {t:'Dormir melhor',p:'c'},
+    {t:'Melhorar composição corporal',p:'m'},
+    {t:'Me sentir mais forte no tênis e no dia a dia',p:'m'},
+    {t:'Ter saúde como estilo de vida',p:'l'},
+  ],
+  financeiro: [
+    {t:'Trackear gastos por 30 dias',p:'c'},
+    {t:'Criar orçamento simples',p:'c'},
+    {t:'Automatizar reserva mensal',p:'m'},
+    {t:'Estudar investimentos básicos',p:'m'},
+    {t:'Criar meta financeira anual',p:'m'},
+    {t:'Ter liberdade financeira de escolha',p:'l'},
+  ],
+  pessoal: [
+    {t:'Cozinhar mais',p:'c'},
+    {t:'Criar momentos sem celular',p:'c'},
+    {t:'Reservar tempo social',p:'c'},
+    {t:'Retomar hobbies',p:'m'},
+    {t:'Criar mais experiências marcantes',p:'m'},
+    {t:'Construir vida equilibrada e leve',p:'l'},
+  ],
+  espiritual: [
+    {t:'Journaling semanal',p:'c'},
+    {t:'Tempo sozinha e em silêncio',p:'c'},
+    {t:'Reduzir ansiedade mental',p:'c'},
+    {t:'Construir rotina espiritual / emocional',p:'m'},
+    {t:'Desenvolver autoconhecimento',p:'m'},
+    {t:'Viver com mais paz e presença',p:'l'},
+  ],
+};
+
+const HABITOS = [
+  {pilar:'profissional',name:'Estudar finanças'},
+  {pilar:'profissional',name:'Estudar IA & negócios'},
+  {pilar:'profissional',name:'Networking / conversa estratégica'},
+  {pilar:'saude',name:'Treino'},
+  {pilar:'saude',name:'Alimentação equilibrada'},
+  {pilar:'saude',name:'Beber água (2L+)'},
+  {pilar:'saude',name:'Dormir bem'},
+  {pilar:'financeiro',name:'Trackear gastos'},
+  {pilar:'financeiro',name:'Evitar gasto impulsivo'},
+  {pilar:'pessoal',name:'Momento sem celular'},
+  {pilar:'pessoal',name:'Cozinhar'},
+  {pilar:'espiritual',name:'Journaling'},
+  {pilar:'espiritual',name:'Reflexão / silêncio'},
+  {pilar:'espiritual',name:'Leitura'},
+];
+
+const REVISAO_QS = [
+  'O que me deu energia essa semana?',
+  'O que me drenou essa semana?',
+  'Estou vivendo alinhada com o que quero?',
+  'Qual área ficou mais esquecida?',
+  'O que quero melhorar na próxima semana?',
+];
+
+const DAYS = ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+
+const wk = () => { const d=new Date(); return `w${d.getFullYear()}-${d.getMonth()}-${Math.floor(d.getDate()/7)}`; };
+
+let ST = {};
+try { ST = JSON.parse(localStorage.getItem('luana_v2')||'{}'); } catch(e){}
+const save = () => { localStorage.setItem('luana_v2', JSON.stringify(ST)); updateStats(); };
+
+// NAV
+function go(id, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(id==='metas') buildMetas('todos');
+  if(id==='habitos') buildHabitos();
+  if(id==='revisao') buildRevisao();
+  if(window.innerWidth <= 700) toggleSidebar();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+
+// OVERVIEW
+function buildOverview() {
+  const grid = document.getElementById('pillarGrid');
+  grid.innerHTML = '';
+  PILLARS.forEach(p => {
+    const score = ST['score_'+p.id]||0;
+    const d = document.createElement('div');
+    d.className = 'pillar-card';
+    d.innerHTML = `
+      <span class="icon">${p.icon}</span>
+      <div class="p-name">${p.name}</div>
+      <div class="p-sub">${p.sub}</div>
+      ${score?`<div class="p-score" style="color:${p.color}">${score}/10</div>`:''}
+      <div class="bar-wrap"><div class="bar-fill" style="width:${score*10}%;background:${p.color}"></div></div>
+    `;
+    d.onclick = () => { go('metas', document.querySelectorAll('.nav-item')[1]); filterPilar(p.id); };
+    grid.appendChild(d);
+  });
+
+  const bars = document.getElementById('overviewBars');
+  bars.innerHTML = '';
+  PILLARS.forEach(p => {
+    const s = ST['score_'+p.id]||0;
+    bars.innerHTML += `
+      <div class="prog-bar">
+        <div class="prog-bar-top">
+          <span class="prog-bar-label">${p.icon} ${p.name}</span>
+          <span class="prog-bar-val">${s>0?s+'/10':'sem nota'}</span>
+        </div>
+        <div class="prog-bar-track"><div class="prog-bar-fill" style="width:${s*10}%;background:${p.color}"></div></div>
+      </div>
+    `;
+  });
+}
+
+function updateStats() {
+  const w = wk();
+  let hab=0, met=0, scoreSum=0, scoreCount=0;
+  HABITOS.forEach((h,hi) => DAYS.forEach((_,di) => { if(ST[`${w}-h-${hi}-${di}`]) hab++; }));
+  PILLARS.forEach(p => {
+    (METAS[p.id]||[]).forEach((_,mi) => { if(ST[`m-${p.id}-${mi}`]) met++; });
+    if(ST['score_'+p.id]) { scoreSum+=ST['score_'+p.id]; scoreCount++; }
+  });
+  document.getElementById('s-habitos').textContent = hab;
+  document.getElementById('s-metas').textContent = met;
+  document.getElementById('s-nota').textContent = scoreCount ? (scoreSum/scoreCount).toFixed(1) : '—';
+  buildOverview();
+}
+
+// METAS
+const prazoLabel = {c:'Curto prazo',m:'Médio prazo',l:'Longo prazo'};
+const prazoClass = {c:'tag-c',m:'tag-m',l:'tag-l'};
+
+function buildMetas(filter) {
+  const el = document.getElementById('metasContent');
+  el.innerHTML = '';
+  const list = filter==='todos' ? PILLARS : PILLARS.filter(p=>p.id===filter);
+  list.forEach(p => {
+    const block = document.createElement('div');
+    block.className = 'meta-block';
+    block.innerHTML = `<div class="meta-pillar-title" style="color:${p.color}">${p.icon} ${p.name}</div>`;
+
+    METAS[p.id].forEach((m,mi) => {
+      const key = `m-${p.id}-${mi}`;
+      const done = !!ST[key];
+      const item = document.createElement('div');
+      item.className = 'meta-item';
+      item.innerHTML = `
+        <button class="meta-cb ${done?'done':''}" style="${done?`background:${p.color}`:''}">
+          <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+            <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <span class="meta-text ${done?'done':''}">${m.t}</span>
+        <span class="tag ${prazoClass[m.p]}">${prazoLabel[m.p]}</span>
+      `;
+      item.querySelector('.meta-cb').onclick = function() {
+        ST[key] = !ST[key];
+        save();
+        this.classList.toggle('done', ST[key]);
+        this.style.background = ST[key] ? p.color : '';
+        item.querySelector('.meta-text').classList.toggle('done', ST[key]);
+      };
+
+      block.appendChild(item);
+    });
+
+    // score
+    const scoreDiv = document.createElement('div');
+    const cur = ST['score_'+p.id]||0;
+    scoreDiv.style.cssText = 'margin-top:12px;padding-top:12px;border-top:1px solid var(--border);';
+    scoreDiv.innerHTML = `<div style="font-size:11px;color:var(--text3);margin-bottom:8px;">Como você se sente nessa área esta semana? (${cur}/10)</div>`;
+    const row = document.createElement('div');
+    row.className = 'score-row';
+    for(let n=1;n<=10;n++){
+      const btn = document.createElement('button');
+      btn.className = 'score-btn' + (n<=cur?' active':'');
+      btn.textContent = n;
+      if(n<=cur) btn.style.background = p.color;
+      btn.onclick = () => {
+        ST['score_'+p.id] = n;
+        save();
+        buildMetas(filter);
+      };
+      row.appendChild(btn);
+    }
+    scoreDiv.appendChild(row);
+    block.appendChild(scoreDiv);
+    el.appendChild(block);
+  });
+}
+
+function filterPilar(id) { buildMetas(id); }
+
+// HABITOS
+function buildHabitos() {
+  const w = wk();
+  const table = document.getElementById('habitosTable');
+  table.innerHTML = `<thead><tr>
+    <th>Hábito</th>
+    ${DAYS.map(d=>`<th>${d}</th>`).join('')}
+    <th>✓</th>
+  </tr></thead>`;
+  const tbody = document.createElement('tbody');
+  let lastPilar = '';
+  HABITOS.forEach((h,hi) => {
+    const p = PILLARS.find(x=>x.id===h.pilar);
+    if(h.pilar !== lastPilar) {
+      const hr = document.createElement('tr');
+      hr.className = 'hab-section-row';
+      hr.innerHTML = `<td colspan="${2+DAYS.length}" style="color:${p.color}">${p.icon} ${p.name}</td>`;
+      tbody.appendChild(hr);
+      lastPilar = h.pilar;
+    }
+    const tr = document.createElement('tr');
+    let total = 0;
+    const dayCells = DAYS.map((_,di) => {
+      const key = `${w}-h-${hi}-${di}`;
+      const done = !!ST[key];
+      if(done) total++;
+      return `<td><button class="day-btn${done?' done':''}" style="${done?`background:${p.color};border-color:${p.color}`:''}" data-hi="${hi}" data-di="${di}">${DAYS[di].charAt(0)}</button></td>`;
+    }).join('');
+    tr.innerHTML = `<td>${h.name}</td>${dayCells}<td style="font-size:12px;font-weight:500;color:${p.color}">${total}</td>`;
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+
+  table.querySelectorAll('.day-btn').forEach(btn => {
+    btn.onclick = function() {
+      const hi = +this.dataset.hi, di = +this.dataset.di;
+      const p = PILLARS.find(x=>x.id===HABITOS[hi].pilar);
+      const key = `${w}-h-${hi}-${di}`;
+      ST[key] = !ST[key];
+      save();
+      this.classList.toggle('done', ST[key]);
+      this.style.background = ST[key] ? p.color : '';
+      this.style.borderColor = ST[key] ? p.color : '';
+      const cells = [...this.closest('tr').querySelectorAll('.day-btn')];
+      const total = cells.filter(b=>b.classList.contains('done')).length;
+      this.closest('tr').lastElementChild.textContent = total;
+    };
+  });
+}
+
+// REVISÃO
+function buildRevisao() {
+  const w = wk();
+  const el = document.getElementById('revisaoContent');
+  el.innerHTML = '';
+  REVISAO_QS.forEach((q,i) => {
+    const div = document.createElement('div');
+    div.className = 'rev-item';
+    div.innerHTML = `<label>${q}</label>`;
+    const ta = document.createElement('textarea');
+    ta.placeholder = 'Escreva aqui...';
+    ta.value = ST[`rev-${w}-${i}`]||'';
+    ta.oninput = () => { ST[`rev-${w}-${i}`] = ta.value; };
+    div.appendChild(ta);
+    el.appendChild(div);
+  });
+}
+
+function saveRevisao() {
+  save();
+  const btn = document.getElementById('saveBtn');
+  btn.textContent = 'Salvo ✓';
+  btn.classList.add('saved');
+  setTimeout(()=>{ btn.textContent='Salvar reflexões'; btn.classList.remove('saved'); }, 2000);
+}
+
+// INIT
+const now = new Date();
+document.getElementById('weekLabel').textContent =
+  now.toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+updateStats();
+</script>
+</body>
+</html>
